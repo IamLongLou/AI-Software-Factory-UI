@@ -1,0 +1,6 @@
+{
+  "name": "MultiAIChat-LongLou",
+  "description": "MultiAIChat-LongLou desktop workspace UI preview from AI-Software-Factory",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
