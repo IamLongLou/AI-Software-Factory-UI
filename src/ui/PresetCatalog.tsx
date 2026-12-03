@@ -50,15 +50,40 @@ export function PresetCatalog({
     const activeSummary = activePreset
       ? presetText(activePreset.descriptionKey, activePreset, locale, participants.length)
       : '';
-    const activeCost = activePreset
-      ? presetText(activePreset.costLabelKey, activePreset, locale, participants.length)
-      : '';
     const activeReadiness = activePreset && states
       ? presetReadiness(activePreset, states, locale, modeRoles, activeProviders, selectedProviders)
       : undefined;
+    const shelfProviders = activeProviders ?? participants;
+    const readyProviderCount = states
+      ? shelfProviders.filter((provider) => isSendable(states[provider])).length
+      : 0;
+    const totalProviderCount = shelfProviders.length;
 
     return (
       <section aria-label={t('preset.catalog.aria', locale)} className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-[13px] font-semibold tracking-tight text-[var(--app-ink)]">
+              {isVi ? 'Bạn muốn làm việc theo cách nào?' : 'How would you like to work?'}
+            </span>
+            {states && totalProviderCount > 0 ? (
+              <span
+                className={`inline-flex items-center gap-1.5 text-xs font-medium tabular-nums ${
+                  readyProviderCount > 0 ? 'text-[var(--app-success)]' : 'text-[var(--app-muted)]'
+                }`}
+              >
+                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.25" />
+                  <path d="m5.5 8.1 1.7 1.7 3.3-3.5" />
+                </svg>
+                <span>
+                  {readyProviderCount}/{totalProviderCount} {isVi ? 'AI sẵn sàng' : 'AIs ready'}
+                </span>
+              </span>
+            ) : null}
+          </div>
+        </div>
+
         <div className="workbench-preset-segment" role="group" aria-label={t('preset.catalog.aria', locale)}>
           {visiblePresets.map((preset) => {
             const selected = activePresetId === preset.id;
@@ -80,21 +105,12 @@ export function PresetCatalog({
                 aria-label={`${displayName}. ${readiness?.label ?? ''} ${description}`}
                 title={`${displayName}${readiness ? ` · ${readiness.shortLabel}` : ''} (${eta})`}
               >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  {readiness ? (
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        readiness.ready ? 'bg-[var(--app-success)]' : 'bg-[var(--app-warning)]/80'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  <span className={`truncate text-xs leading-tight ${selected ? 'font-semibold text-[var(--app-ink)]' : 'font-medium'}`}>
-                    {displayName}
-                  </span>
-                </span>
-                <span className="shrink-0 text-[10.5px] tabular-nums opacity-75">
-                  {eta}
+                <PresetModeIcon
+                  presetId={preset.id}
+                  className={`h-4 w-4 shrink-0 ${selected ? 'text-[var(--app-accent)]' : 'opacity-75'}`}
+                />
+                <span className={`truncate text-[12.5px] leading-tight ${selected ? 'font-semibold text-[var(--app-ink)]' : 'font-medium'}`}>
+                  {displayName}
                 </span>
               </button>
             );
@@ -103,36 +119,31 @@ export function PresetCatalog({
 
         {activePreset ? (
           <div className="space-y-1.5 text-xs text-[var(--app-muted)]">
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className="font-semibold text-[var(--app-ink)]">
-                  {t(activePreset.displayNameKey, locale)}
-                </span>
-                {activeReadiness ? (
-                  <span className={`text-[11px] font-medium ${activeReadiness.ready ? 'text-[var(--app-success)]' : 'text-[var(--app-warning)]'}`}>
-                    · {activeReadiness.shortLabel}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-[12px] text-[var(--app-muted)]">{activeSummary}</span>
+              <span aria-hidden="true" className="opacity-45">•</span>
+              <span className="inline-flex items-center gap-1 text-[12px] tabular-nums text-[var(--app-muted)]">
+                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="5.75" />
+                  <path d="M8 5v3.2l2.1 1.2" />
+                </svg>
+                <span>{compactEtaVerbose(activePreset, participants.length, locale)}</span>
+              </span>
+              {activeReadiness && !activeReadiness.ready ? (
+                <>
+                  <span aria-hidden="true" className="opacity-45">·</span>
+                  <span className="text-[11.5px] font-medium text-[var(--app-warning)]">
+                    {activeReadiness.shortLabel}
                   </span>
-                ) : null}
-                <span className="text-[var(--app-muted)]">{activeSummary}</span>
-                <span aria-hidden="true" className="opacity-40">·</span>
-                <span className="text-[11px] tabular-nums text-[var(--app-muted)]">{activeCost}</span>
-              </div>
-              {onOpenInspector ? (
-                <button
-                  type="button"
-                  onClick={onOpenInspector}
-                  className="workbench-btn-quiet !h-6 !px-2 text-[11.5px]"
-                >
-                  {isVi ? 'Vai trò & chi tiết' : 'Roles & details'}
-                </button>
+                </>
               ) : null}
             </div>
 
             {states && activeProviders ? (
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5" aria-label={t('input.sendSelectedProviders', locale)}>
-                  <span className="mr-0.5 text-[11.5px] text-[var(--app-muted)]">
-                    {isVi ? 'Gửi tới' : 'Send to'}
+                  <span className="mr-0.5 text-[12px] font-medium text-[var(--app-muted)]">
+                    {isVi ? 'Gửi tới:' : 'Send to:'}
                   </span>
                   {onTargetsChange ? (
                     <TargetChips
@@ -154,14 +165,33 @@ export function PresetCatalog({
                     })
                   )}
                 </div>
-                {onOpenProviders ? (
-                  <button
-                    type="button"
-                    onClick={onOpenProviders}
-                    className="workbench-btn-quiet !h-6 !px-2 text-[11.5px]"
-                  >
-                    {isVi ? 'Quản lý AI' : 'Manage AIs'}
-                  </button>
+                {(onOpenProviders || onOpenInspector) ? (
+                  <div className="flex shrink-0 items-center gap-1.5 text-[12px]">
+                    {onOpenProviders ? (
+                      <button
+                        type="button"
+                        onClick={onOpenProviders}
+                        className="workbench-btn-quiet !h-6 !px-2 text-[12px] text-[var(--app-ink)]"
+                      >
+                        {isVi ? 'Quản lý AI' : 'Manage AIs'}
+                      </button>
+                    ) : null}
+                    {onOpenProviders && onOpenInspector ? (
+                      <span className="h-3.5 w-px bg-[var(--app-line-strong)]" aria-hidden="true" />
+                    ) : null}
+                    {onOpenInspector ? (
+                      <button
+                        type="button"
+                        onClick={onOpenInspector}
+                        className="workbench-btn-quiet !h-6 !px-2 text-[12px] text-[var(--app-ink)]"
+                      >
+                        <span>{isVi ? 'Vai trò & chi tiết' : 'Roles & details'}</span>
+                        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+                        </svg>
+                      </button>
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
             ) : null}
@@ -298,6 +328,13 @@ function compactEta(preset: PresetCatalogEntry, participants: number, locale: Lo
   return `~${est}${locale === 'vi' ? 'p' : 'm'}`;
 }
 
+function compactEtaVerbose(preset: PresetCatalogEntry, participants: number, locale: Locale): string {
+  const est = Math.ceil((preset.estMinutes * Math.max(1, participants)) / 4);
+  if (preset.id === 'free') return locale === 'vi' ? 'Dưới 1 phút' : 'Under 1 min';
+  if (preset.id === 'brainstorm') return locale === 'vi' ? `~${est}–${est * 2} phút` : `~${est}–${est * 2} min`;
+  return locale === 'vi' ? `~${est} phút` : `~${est} min`;
+}
+
 function presetReadiness(
   preset: PresetCatalogEntry,
   states: Record<AIProvider, ProviderState>,
@@ -357,4 +394,47 @@ function presetText(key: I18nKey, preset: PresetCatalogEntry, locale: Locale, pa
     estimatedMinutes,
     estimatedMinutesMax: estimatedMinutes * 2,
   });
+}
+
+function PresetModeIcon({ presetId, className = 'h-3.5 w-3.5' }: { presetId: WorkflowPresetId; className?: string }) {
+  switch (presetId) {
+    case 'free':
+      return (
+        <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8l1-5.5Z" />
+        </svg>
+      );
+    case 'debate':
+      return (
+        <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M8 2v12M3 5h10M4.5 5l-2 4h4l-2-4ZM11.5 5l-2 4h4l-2-4ZM5.5 14h5" />
+        </svg>
+      );
+    case 'consult':
+      return (
+        <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="5.5" />
+          <path d="M8 5.5v2.7l1.8 1.3" />
+        </svg>
+      );
+    case 'coding':
+      return (
+        <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M9 3l-2 10" />
+        </svg>
+      );
+    case 'roundtable':
+      return (
+        <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="3" />
+          <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2" />
+        </svg>
+      );
+    case 'brainstorm':
+      return (
+        <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 12.5h4M6.5 14.5h3M5.5 10.5c0-1.2-1.5-2-1.5-4a4 4 0 1 1 8 0c0 2-1.5 2.8-1.5 4H5.5Z" />
+        </svg>
+      );
+  }
 }

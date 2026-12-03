@@ -70,9 +70,9 @@ export function ConversationSidebar({
       style={{ width: `${width}px` }}
       className="ai-sister-session-sidebar workbench-left-dock flex h-full min-h-0 shrink-0 flex-col border-r border-[var(--app-line)] bg-[var(--app-surface)]"
     >
-      <div className="flex min-h-[40px] items-center justify-between gap-2 border-b border-[var(--app-line)] px-3 py-1.5">
-        <h2 className="min-w-0 flex-1 truncate text-xs font-semibold text-[var(--app-ink)]">
-          {isVi ? 'Phiên làm việc' : 'Sessions'}
+      <div className="flex min-h-[46px] items-center justify-between gap-2 px-3.5 py-2">
+        <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[var(--app-ink)]">
+          {isVi ? 'Cuộc trò chuyện' : 'Conversations'}
         </h2>
         <button
           type="button"
@@ -81,53 +81,55 @@ export function ConversationSidebar({
           title={labels.toggle}
           onClick={onToggle}
         >
-          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m14.5 7-5 5 5 5" />
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m7 9.5 5 5 5-5" />
           </svg>
         </button>
       </div>
 
-      <div className="px-2.5 pt-2.5 pb-1.5">
+      <div className="px-3 pt-0.5 pb-3">
         <button
           type="button"
-          className="ai-sister-new-chat flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[color-mix(in_srgb,var(--app-accent)_34%,var(--app-line))] bg-[var(--app-accent-soft)] px-2.5 text-xs font-semibold text-[var(--app-ink)] transition-colors hover:border-[var(--app-accent)] hover:bg-[color-mix(in_srgb,var(--app-accent)_20%,transparent)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="ai-sister-new-chat flex h-9 w-full items-center justify-center gap-1.5 border border-[var(--app-accent)] bg-[var(--app-accent)] px-3 text-[12.5px] font-semibold text-[var(--app-accent-ink)] transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[color-mix(in_srgb,var(--app-accent)_75%,transparent)] dark:bg-[var(--app-accent-soft)] dark:text-[var(--app-ink)] dark:hover:bg-[color-mix(in_srgb,var(--app-accent)_24%,transparent)]"
           onClick={onNewConversation}
           disabled={disabled}
           aria-label={labels.newConversation}
           title={labels.newConversation}
         >
-          <span className="text-sm leading-none text-[var(--app-accent)]" aria-hidden="true">+</span>
-          <span className="min-w-0 truncate">{labels.newConversation}</span>
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 dark:text-[var(--app-accent)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+          <span className="min-w-0 truncate">{isVi ? 'Cuộc trò chuyện mới' : labels.newConversation}</span>
         </button>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-3 pt-2 pb-1">
-          <h3 className="text-[11px] font-medium text-[var(--app-muted)]">
-            {labels.history}
+        <div className="flex items-center justify-between px-3.5 pb-1.5">
+          <h3 className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--app-muted)]">
+            {isVi ? 'Gần đây' : 'Recent'}
           </h3>
-          <span className="text-[11px] tabular-nums text-[var(--app-muted)]">{sessions.length}</span>
+          <span className="text-[11px] font-semibold tabular-nums text-[var(--app-muted)]">{sessions.length}</span>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+        <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-2">
           {sessions.length === 0 ? (
             <div className="px-2 py-3 text-xs text-[var(--app-muted)]">{labels.empty}</div>
           ) : (
-            <ol className="space-y-0.5">
+            <ol className="space-y-1">
               {sessions.map((session) => {
                 const isActive = session.id === activeSessionId;
                 return (
                   <li
                     key={session.id}
-                    className={`group flex items-center gap-0.5 rounded-lg transition-colors ${
+                    className={`group flex items-center gap-0.5 rounded-xl border transition-colors ${
                       isActive
-                        ? 'bg-[var(--app-accent-soft)] ring-1 ring-inset ring-[color-mix(in_srgb,var(--app-accent)_32%,transparent)]'
-                        : 'hover:bg-[color-mix(in_srgb,var(--app-soft)_72%,transparent)]'
+                        ? 'border-[color-mix(in_srgb,var(--app-accent)_40%,transparent)] bg-[var(--app-accent-soft)]'
+                        : 'border-transparent hover:bg-[var(--app-soft)]/75'
                     }`}
                   >
                     {editingSessionId === session.id ? (
                       <form
-                        className="min-w-0 flex-1 space-y-1.5 rounded-lg border border-[var(--app-accent)] bg-[var(--app-page)] p-1.5"
+                        className="min-w-0 flex-1 space-y-1.5 rounded-xl border border-[var(--app-accent)] bg-[var(--app-page)] p-1.5"
                         onSubmit={(event) => {
                           event.preventDefault();
                           const title = editingTitle.trim().slice(0, 120);
@@ -156,27 +158,44 @@ export function ConversationSidebar({
                       <>
                         <button
                           type="button"
-                          className="min-w-0 flex-1 rounded-lg px-2.5 py-2 text-left"
+                          className="flex min-w-0 flex-1 items-start gap-2.5 rounded-xl px-2.5 py-2 text-left"
                           onClick={() => onSelectSession(session)}
                           disabled={disabled}
                           aria-current={isActive ? 'page' : undefined}
                         >
-                          <span id={`session-${session.id}`} tabIndex={-1} className={`block truncate text-xs leading-snug ${isActive ? 'font-semibold text-[var(--app-ink)]' : 'font-medium text-[var(--app-ink)]/90'}`}>
-                            {session.title === DEFAULT_CONVERSATION_SESSION_TITLE ? labels.defaultTitle ?? labels.newConversation : session.title}
-                          </span>
-                          <span className="mt-0.5 block text-[10.5px] tabular-nums text-[var(--app-muted)]">
-                            {new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(session.updatedAt)}
+                          <svg
+                            viewBox="0 0 16 16"
+                            className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${isActive ? 'text-[var(--app-accent)]' : 'text-[var(--app-muted)]/75'}`}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M3 4.5A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5v5A1.5 1.5 0 0 1 11.5 11H6l-3 2.2V4.5Z" />
+                            <path d="M6 6.2h4M6 8.2h2.5" />
+                          </svg>
+                          <span className="min-w-0 flex-1">
+                            <span id={`session-${session.id}`} tabIndex={-1} className={`block truncate text-[12px] leading-snug ${isActive ? 'font-semibold text-[var(--app-ink)]' : 'font-medium text-[var(--app-ink)]/90'}`}>
+                              {session.title === DEFAULT_CONVERSATION_SESSION_TITLE ? labels.defaultTitle ?? labels.newConversation : session.title}
+                            </span>
+                            <span className="mt-0.5 block text-[10.5px] tabular-nums text-[var(--app-muted)]">
+                              {new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(session.updatedAt)}
+                            </span>
                           </span>
                         </button>
                         <div className={`flex shrink-0 items-center gap-0.5 pr-1 transition-opacity ${
                           pendingDeleteId === session.id
                             ? 'opacity-100'
-                            : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+                            : isActive
+                              ? 'opacity-70 group-hover:opacity-100 group-focus-within:opacity-100'
+                              : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
                         }`}>
                           <button
                             type="button"
                             className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--app-muted)] transition-colors hover:bg-[var(--app-soft)] hover:text-[var(--app-ink)] disabled:opacity-50"
-                            onClick={() => { setEditingTitle(session.title); setEditingSessionId(session.id); setPendingDeleteId(undefined); }}
+                            onClick={() => { setEditingTitle(session.title === DEFAULT_CONVERSATION_SESSION_TITLE ? labels.defaultTitle ?? labels.newConversation : session.title); setEditingSessionId(session.id); setPendingDeleteId(undefined); }}
                             disabled={disabled}
                             aria-label={labels.renameConversation}
                             title={labels.renameConversation}
@@ -226,39 +245,35 @@ export function ConversationSidebar({
         </div>
 
         {activeSession ? (
-          <div className="shrink-0 border-t border-[var(--app-line)] px-2.5 py-1.5">
-            <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--app-muted)]">
-              <button
-                type="button"
-                className="rounded px-1.5 py-0.5 transition-colors hover:bg-[var(--app-soft)] hover:text-[var(--app-ink)] disabled:opacity-50"
-                disabled={disabled}
-                onClick={() => onSwitchSession ? onSwitchSession() : document.getElementById(`session-${activeSessionId}`)?.focus()}
-              >
-                {isVi ? 'Chuyển phiên' : 'Switch'}
-              </button>
-              <span aria-hidden="true" className="opacity-40">·</span>
-              <button
-                type="button"
-                className="rounded px-1.5 py-0.5 transition-colors hover:bg-[var(--app-soft)] hover:text-[var(--app-ink)] disabled:opacity-50"
-                disabled={disabled}
-                onClick={() => {
-                  setEditingTitle(activeSession.title === DEFAULT_CONVERSATION_SESSION_TITLE ? labels.defaultTitle ?? labels.newConversation : activeSession.title);
-                  setEditingSessionId(activeSession.id);
-                  setPendingDeleteId(undefined);
-                }}
-              >
-                {isVi ? 'Đổi tên' : 'Rename'}
-              </button>
-              <span aria-hidden="true" className="opacity-40">·</span>
-              <button
-                type="button"
-                className="rounded px-1.5 py-0.5 transition-colors hover:bg-[var(--app-danger-soft)] hover:text-[var(--app-danger)] disabled:opacity-50"
-                disabled={disabled}
-                onClick={() => setPendingDeleteId(activeSession.id)}
-              >
-                {isVi ? 'Xóa' : 'Delete'}
-              </button>
-            </div>
+          <div className="flex shrink-0 items-center justify-between gap-1 border-t border-[var(--app-line)] px-3 py-2 text-[11px] text-[var(--app-muted)]">
+            <button
+              type="button"
+              className="workbench-btn-quiet !h-6 !px-1.5 text-[11px]"
+              disabled={disabled}
+              onClick={() => onSwitchSession ? onSwitchSession() : document.getElementById(`session-${activeSessionId}`)?.focus()}
+            >
+              {isVi ? 'Chuyển phiên' : 'Switch'}
+            </button>
+            <button
+              type="button"
+              className="workbench-btn-quiet !h-6 !px-1.5 text-[11px]"
+              disabled={disabled}
+              onClick={() => {
+                setEditingTitle(activeSession.title === DEFAULT_CONVERSATION_SESSION_TITLE ? labels.defaultTitle ?? labels.newConversation : activeSession.title);
+                setEditingSessionId(activeSession.id);
+                setPendingDeleteId(undefined);
+              }}
+            >
+              {isVi ? 'Đổi tên' : 'Rename'}
+            </button>
+            <button
+              type="button"
+              className="workbench-btn-quiet !h-6 !px-1.5 text-[11px] hover:!bg-[var(--app-danger-soft)] hover:!text-[var(--app-danger)]"
+              disabled={disabled}
+              onClick={() => setPendingDeleteId(activeSession.id)}
+            >
+              {isVi ? 'Xóa' : 'Delete'}
+            </button>
           </div>
         ) : null}
       </div>

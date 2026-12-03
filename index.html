@@ -9,6 +9,24 @@
     <meta property="og:description" content="MultiAIChat-LongLou desktop workspace UI preview from AI-Software-Factory" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var settingsRaw = localStorage.getItem('mac.web.settings.v1');
+          var settings = settingsRaw ? JSON.parse(settingsRaw) : null;
+          var theme = settings && (settings.theme === 'dark' || settings.theme === 'ai-sister' || settings.theme === 'light') ? settings.theme : 'light';
+          var layoutRaw = localStorage.getItem('mac_four_edge_workbench_layout_v3');
+          var layout = layoutRaw ? JSON.parse(layoutRaw) : null;
+          var palette = layout && (layout.uiPalette === 'emerald' || layout.uiPalette === 'ocean' || layout.uiPalette === 'amber' || layout.uiPalette === 'violet') ? layout.uiPalette : 'emerald';
+          var root = document.documentElement;
+          root.dataset.uiPalette = palette;
+          root.classList.toggle('dark', theme !== 'light');
+          root.classList.toggle('ai-sister', theme === 'ai-sister');
+        } catch (e) {
+          document.documentElement.dataset.uiPalette = 'emerald';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

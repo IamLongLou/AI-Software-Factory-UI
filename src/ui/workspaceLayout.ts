@@ -13,10 +13,10 @@ export interface UiPaletteOption {
 }
 
 export const UI_PALETTES: readonly UiPaletteOption[] = [
-  { id: 'ocean', labelVi: 'Xanh biển', labelEn: 'Cobalt', lightSwatch: '#2563eb', darkSwatch: '#60a5fa', lightBg: '#edf2f9', darkBg: '#0c121c' },
-  { id: 'emerald', labelVi: 'Ngọc lục', labelEn: 'Sage', lightSwatch: '#059669', darkSwatch: '#34d399', lightBg: '#edf5f1', darkBg: '#0b1512' },
-  { id: 'amber', labelVi: 'Hổ phách', labelEn: 'Amber', lightSwatch: '#d97706', darkSwatch: '#f59e0b', lightBg: '#f7f2ea', darkBg: '#17120e' },
-  { id: 'violet', labelVi: 'Thạch anh', labelEn: 'Indigo', lightSwatch: '#7c3aed', darkSwatch: '#a78bfa', lightBg: '#f2f0fa', darkBg: '#110e1c' },
+  { id: 'emerald', labelVi: 'Xô thơm ấm', labelEn: 'Warm Sage', lightSwatch: '#1f8262', darkSwatch: '#25a67d', lightBg: '#f3f2ec', darkBg: '#111619' },
+  { id: 'ocean', labelVi: 'Xanh biển', labelEn: 'Cobalt', lightSwatch: '#2563eb', darkSwatch: '#60a5fa', lightBg: '#f3f5f8', darkBg: '#111621' },
+  { id: 'amber', labelVi: 'Hổ phách', labelEn: 'Amber', lightSwatch: '#b45309', darkSwatch: '#f59e0b', lightBg: '#f7f3ec', darkBg: '#1a1510' },
+  { id: 'violet', labelVi: 'Thạch anh', labelEn: 'Indigo', lightSwatch: '#6d28d9', darkSwatch: '#a78bfa', lightBg: '#f4f3f8', darkBg: '#141120' },
 ];
 
 export interface WorkspaceLayoutState {
@@ -51,12 +51,12 @@ export const DEFAULT_WORKSPACE_LAYOUT: WorkspaceLayoutState = {
   chatPaneHeight: 590,
   focusStageHeight: null,
   leftSidebarOpen: true,
-  leftSidebarWidth: 240,
+  leftSidebarWidth: 236,
   rightTool: null,
   rightPinned: true,
   bottomTool: null,
   bottomHeight: 220,
-  uiPalette: 'ocean',
+  uiPalette: 'emerald',
 };
 
 function clampSplitRatio(value: unknown): number {

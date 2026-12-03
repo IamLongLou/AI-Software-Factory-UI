@@ -69,7 +69,7 @@ export function Resizer({
       aria-valuemax={max}
       aria-valuenow={value}
       tabIndex={0}
-      className="ai-sister-width-resizer h-full bg-zinc-50 dark:bg-zinc-900 transition-colors"
+      className="ai-sister-width-resizer h-full bg-transparent transition-colors"
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
     >

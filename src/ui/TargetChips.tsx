@@ -41,21 +41,21 @@ export function TargetChips({
             title={fullLabel}
             aria-label={fullLabel}
             aria-pressed={active && sendable}
-            className={`ai-sister-target-chip inline-flex h-7 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
+            className={`ai-sister-target-chip inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
               active && sendable
-                ? 'border-[color-mix(in_srgb,var(--app-success)_40%,var(--app-line))] bg-[var(--app-success-soft)] text-[var(--app-ink)]'
-                : 'border-[var(--app-line)] bg-[var(--app-soft)]/70 text-[var(--app-muted)] hover:border-[var(--app-line-strong)] hover:text-[var(--app-ink)] disabled:cursor-not-allowed disabled:opacity-50'
+                ? 'border-[color-mix(in_srgb,var(--app-accent)_48%,var(--app-line))] bg-[var(--app-accent-soft)] text-[var(--app-ink)]'
+                : 'border-[var(--app-line)] bg-[var(--app-surface)] dark:bg-[var(--app-soft)] text-[var(--app-muted)] hover:border-[var(--app-line-strong)] hover:text-[var(--app-ink)] disabled:cursor-not-allowed disabled:opacity-50'
             }`}
           >
             <AiSisterAvatar provider={provider} size="xs" active={states[provider].thinking} />
             <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                sendable
-                  ? active
-                    ? 'bg-[var(--app-success)]'
-                    : 'bg-[var(--app-success)]/45'
-                  : 'bg-[var(--app-warning)]/80'
-              }`}
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{
+                backgroundColor: sendable
+                  ? AI_PROVIDERS[provider].color
+                  : 'var(--app-warning)',
+                opacity: sendable ? (active ? 1 : 0.72) : 0.85,
+              }}
               aria-hidden="true"
             />
             <span className="truncate">{AI_PROVIDERS[provider].name}</span>

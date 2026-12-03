@@ -166,22 +166,31 @@ export function InputBar({
   const insertDisabled = disabled || isProcessing || isSubmitting || isReadingFile;
   const showDropActive = dropActive && canAddFiles;
 
+  const isVi = locale === 'vi';
+
+  const friendlyPlaceholder =
+    !disabled && !sendBlocked && !isProcessing
+      ? isVi
+        ? 'Bạn đang muốn giải quyết vấn đề gì?'
+        : t('input.messagePlaceholder', locale)
+      : placeholder;
+
   return (
     <div
-      className={`space-y-2 rounded-xl border p-2.5 transition-colors ${
+      className={`rounded-2xl border transition-colors ${
         showDropActive
           ? 'border-[var(--app-success)] bg-[var(--app-success-soft)]'
-          : 'border-[var(--app-line)] bg-[var(--app-page)] focus-within:border-[color-mix(in_srgb,var(--app-accent)_55%,var(--app-line))]'
+          : 'border-[var(--app-line)] bg-[var(--app-soft)]/70 dark:bg-[var(--app-soft)] focus-within:border-[color-mix(in_srgb,var(--app-accent)_55%,var(--app-line))]'
       }`}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="flex items-end gap-2">
+      <div className="px-3.5 pt-3 pb-1.5">
         <textarea
           ref={textareaRef}
-          className="min-h-10 flex-1 resize-none border-0 bg-transparent px-2 py-1 text-[13.5px] leading-relaxed text-[var(--app-ink)] placeholder:text-[var(--app-muted)]/75 outline-none disabled:opacity-50"
+          className="min-h-11 w-full resize-none border-0 bg-transparent px-0.5 py-0.5 text-[13.5px] leading-relaxed text-[var(--app-ink)] placeholder:text-[var(--app-muted)]/80 outline-none disabled:opacity-50"
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
@@ -190,7 +199,7 @@ export function InputBar({
               void submit();
             }
           }}
-          placeholder={placeholder}
+          placeholder={friendlyPlaceholder}
           aria-label={t('input.messagePlaceholder', locale)}
           disabled={disabled || isSubmitting}
           rows={2}
@@ -203,46 +212,17 @@ export function InputBar({
           multiple
           onChange={handleFileChange}
         />
-        <div className="flex shrink-0 items-center gap-1.5 pb-0.5">
-          <button
-            type="button"
-            className="workbench-btn !h-8 !px-2.5 text-xs text-[var(--app-muted)] hover:text-[var(--app-ink)]"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={insertDisabled}
-          >
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M11.5 5.5 6.8 10.2a1.6 1.6 0 0 1-2.3-2.3l5.2-5.2a2.7 2.7 0 0 1 3.8 3.8l-5.3 5.3a3.8 3.8 0 0 1-5.4-5.4L7.5 2" />
-            </svg>
-            <span>{isReadingFile ? t('input.reading', locale) : t('input.insertFile', locale)}</span>
-          </button>
-          {isProcessing ? (
-            <button
-              type="button"
-              className="workbench-btn-danger !h-8 !px-3"
-              onClick={onCancel}
-            >
-              {t('input.stop', locale)}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="workbench-btn-primary !h-8 !px-3.5"
-            onClick={() => void submit()}
-            disabled={sendDisabled}
-          >
-            {isSubmitting ? t('input.preparing', locale) : t('input.send', locale)}
-          </button>
-        </div>
       </div>
+
       {attachmentChips.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5 px-1.5 pb-0.5">
+        <div className="flex flex-wrap gap-1.5 px-3.5 pb-2">
           {attachmentChips.map((chip) => (
             <div
               key={chip.id}
               className={`flex max-w-full items-center gap-2 rounded-lg border px-2.5 py-1 text-xs ${
                 chip.phase === 'error'
                   ? 'border-[color-mix(in_srgb,var(--app-danger)_40%,var(--app-line))] bg-[var(--app-danger-soft)] text-[var(--app-danger-ink)]'
-                  : 'border-[var(--app-line)] bg-[var(--app-soft)] text-[var(--app-ink)]'
+                  : 'border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-ink)]'
               }`}
             >
               <span className="max-w-48 truncate" title={attachmentChipName(chip)}>
@@ -270,11 +250,56 @@ export function InputBar({
           ))}
         </div>
       ) : null}
+
       {attachmentError ? (
-        <div className="rounded-lg border border-[color-mix(in_srgb,var(--app-danger)_40%,var(--app-line))] bg-[var(--app-danger-soft)] px-3 py-1.5 text-xs text-[var(--app-danger-ink)]" role="alert">
+        <div className="mx-3.5 mb-2 rounded-lg border border-[color-mix(in_srgb,var(--app-danger)_40%,var(--app-line))] bg-[var(--app-danger-soft)] px-3 py-1.5 text-xs text-[var(--app-danger-ink)]" role="alert">
           {attachmentError}
         </div>
       ) : null}
+
+      <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] dark:bg-[var(--app-page)]/65 px-3 text-xs font-medium text-[var(--app-ink)] transition-colors hover:border-[var(--app-line-strong)] hover:bg-[var(--app-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={insertDisabled}
+          >
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[var(--app-muted)]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M11.5 5.5 6.8 10.2a1.6 1.6 0 0 1-2.3-2.3l5.2-5.2a2.7 2.7 0 0 1 3.8 3.8l-5.3 5.3a3.8 3.8 0 0 1-5.4-5.4L7.5 2" />
+            </svg>
+            <span>{isReadingFile ? t('input.reading', locale) : t('input.insertFile', locale)}</span>
+          </button>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          {isProcessing ? (
+            <button
+              type="button"
+              className="workbench-btn-danger !h-9 !px-3 text-xs"
+              onClick={onCancel}
+            >
+              {t('input.stop', locale)}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="workbench-btn-primary !h-9 !w-11 !px-0"
+            onClick={() => void submit()}
+            disabled={sendDisabled}
+            aria-label={isSubmitting ? t('input.preparing', locale) : t('input.send', locale)}
+            title={isSubmitting ? t('input.preparing', locale) : t('input.send', locale)}
+          >
+            {isSubmitting ? (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+            ) : (
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M8 12.5V3.5M4 7.5 8 3.5l4 4" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

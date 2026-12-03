@@ -1,0 +1,975 @@
+# MASTER DESIGN & IMPLEMENTATION PROMPT
+# MultiAiChat@LongLou — Friendly AI Productivity Workspace
+
+## 1. YOUR ROLE
+
+Act as a senior Product Designer, UX Architect, Visual Designer, Design System Specialist and React/Tauri Frontend Engineer.
+
+Your responsibility is to redesign the existing MultiAiChat@LongLou interface into a polished, friendly, modern AI productivity application.
+
+Do not approach this as a generic dashboard redesign or an IDE redesign.
+
+You must understand the existing product, its components, interactions, workflows and technical constraints before proposing or implementing UI changes.
+
+The goal is to create a distinctive product experience that feels thoughtfully designed by a professional product team, not like a generic AI-generated interface.
+
+---
+
+## 2. INPUT MATERIALS AND THEIR AUTHORITY
+
+I will provide five visual references.
+
+### Reference A — Target Layout Screenshot
+
+This screenshot represents the desired overall workspace composition.
+
+Treat it as the primary reference for:
+
+- Overall information architecture.
+- Four-edge application layout.
+- Top, left, right and bottom navigation/tool areas.
+- Workflow control position.
+- Central workspace organization.
+- Persistent side-by-side AI WebView and AI Chat.
+- The default 50/50 split.
+
+Do not replace this structure with a generic chat application or dashboard.
+
+You may refine spacing, grouping, component proportions and visual hierarchy, but preserve the essential structure.
+
+### Reference B — Msty Studio
+
+Study:
+
+- Multi-AI workspace organization.
+- Conversation management.
+- Multiple AI collaboration.
+- Workspace and project organization.
+- How advanced capabilities are presented without overwhelming the user.
+
+Official reference: https://www.msty.ai/products/studio/
+
+### Reference C — TypingMind
+
+Study:
+
+- Conversation sidebar.
+- Model selection.
+- Multi-model conversations.
+- Message layout.
+- Composer design.
+- Project and conversation organization.
+- How advanced controls remain accessible without dominating the interface.
+
+Official reference: https://www.typingmind.com/
+
+### Reference D — Poe
+
+Study:
+
+- Friendly user experience.
+- Simple conversation entry.
+- AI/bot selection.
+- Conversational visual hierarchy.
+- Accessibility for ordinary users.
+
+Official reference: https://poe.com/
+
+### Reference E — LobeChat
+
+Study:
+
+- Clean conversation presentation.
+- Typography and whitespace.
+- Assistant identity.
+- Welcome and empty states.
+- Message composer.
+- Visual simplicity.
+
+Official reference: https://lobechat.com/
+
+### Reference priority
+
+1. The target layout screenshot defines structural intent.
+2. The existing project source defines actual functionality and behavior.
+3. Msty, TypingMind, Poe and LobeChat provide visual and UX inspiration.
+4. Your own professional design judgment determines the final coherent design system.
+
+Do not copy any reference product wholesale.
+
+Create a distinctive identity for MultiAiChat@LongLou.
+
+---
+
+## 3. PRODUCT IDENTITY — MOST IMPORTANT
+
+Product name: **MultiAiChat@LongLou**
+
+Design direction:
+
+**Warm & Human AI Workspace**
+
+Product description:
+
+A friendly, modern workspace where people can work with multiple AI assistants, compare perspectives, coordinate conversations and complete complex tasks.
+
+The application contains sophisticated AI orchestration internally, but users should not feel they are operating a complicated engineering control system.
+
+### Desired user impression
+
+When users open the application, they should feel:
+
+- This is a polished AI product.
+- It is welcoming and approachable.
+- It is easy to understand.
+- Important actions are obvious.
+- Multiple AI assistants are easy to work with.
+- The interface is calm, balanced and visually coherent.
+- Advanced capabilities are available when needed.
+
+### Avoid these impressions
+
+Do not make it look like:
+
+- IntelliJ IDEA or Visual Studio Code.
+- A server administration console.
+- An enterprise analytics dashboard.
+- A technical monitoring system.
+- A cyberpunk AI control center.
+- A generic SaaS dashboard.
+- A generic AI-generated Tailwind template.
+
+The product may have advanced functionality, but the user-facing experience must remain approachable.
+
+**Design principle: Sophistication inside, simplicity outside.**
+
+---
+
+## 4. VISUAL DIRECTION
+
+### 4.1 Overall aesthetic
+
+Use a warm, contemporary, human-centered visual language.
+
+The interface should be:
+
+- Light and welcoming by default.
+- Soft but not washed out.
+- Clean but not sterile.
+- Modern but not futuristic.
+- Detailed but not crowded.
+- Friendly without becoming childish.
+- Professional without appearing overly technical.
+
+Aim for the product quality of a carefully designed consumer productivity application.
+
+### 4.2 Color direction
+
+Prefer a warm neutral palette.
+
+Suggested starting direction for the default light theme:
+
+- Main background: warm off-white, approximately #F6F6F2.
+- Main surfaces: clean white.
+- Secondary surfaces: soft warm gray.
+- Borders: subtle neutral gray.
+- Main text: charcoal, not pure black.
+- Secondary text: muted neutral gray.
+- Accent: restrained sage/teal or another natural, distinctive accent.
+
+These are starting references, not mandatory final colors.
+
+Establish:
+
+- Main background.
+- Elevated surfaces.
+- Sidebar background.
+- Conversation background.
+- Primary action.
+- Secondary action.
+- Selected states.
+- Hover and focus states.
+- Success, warning and error states.
+
+Avoid excessive blue-purple gradients, neon green, glowing borders and highly saturated accent colors.
+
+### 4.3 Theme preservation
+
+Inspect the existing theme implementation before changing anything.
+
+Preserve the currently supported themes and palettes, including Light, Dark, AI-Sister and existing color palettes when they are present in the target source.
+
+Do not remove theme choices.
+
+Make each theme visually coherent, with correct contrast and matching labels.
+
+Light should be the default first impression unless the existing user's saved preference specifies otherwise.
+
+Prevent a dark-theme flash before the selected theme is applied.
+
+### 4.4 Typography
+
+Inspect the current fonts first.
+
+Preserve existing font assets and font loading unless there is a clear, approved reason to change them.
+
+Use typography with:
+
+- Clear hierarchy.
+- Comfortable readability.
+- Natural line height.
+- Consistent font weights.
+- Appropriate Vietnamese character rendering.
+
+Suggested hierarchy:
+
+- App identity: 15–17px.
+- Main section title: 15–16px.
+- Panel title: 14–15px.
+- Main body: 13–14px.
+- Supporting text: 12–13px.
+- Compact metadata: 11–12px.
+
+Do not make all text small merely to fit more controls.
+
+### 4.5 Spacing
+
+Use a consistent spacing system based on 4px units.
+
+Suggested scale:
+
+4, 8, 12, 16, 20, 24, 32px.
+
+Buttons, inputs, panel headers, menus and message groups must have consistent internal spacing.
+
+Avoid uneven margins, cramped controls, excessive padding and arbitrary gaps.
+
+### 4.6 Cards and surfaces
+
+Avoid the typical AI-generated pattern of placing every element inside a card.
+
+Use:
+
+- Open layouts.
+- Subtle surface differentiation.
+- Well-grouped controls.
+- Lightweight separators.
+- Cards only when they represent meaningful independent objects.
+
+Avoid:
+
+- Nested cards everywhere.
+- Thick borders.
+- Strong shadows on every panel.
+- Excessive rounded pills.
+- Decorative icon cards.
+- Decorative empty space.
+
+### 4.7 Icons and buttons
+
+Use one consistent icon family and visual weight.
+
+Buttons must have a clear hierarchy:
+
+- Primary.
+- Secondary.
+- Quiet/tertiary.
+- Destructive.
+
+Keep icon and text baselines aligned.
+
+Controls serving the same purpose must look and behave consistently.
+
+Every icon-only action must have a tooltip and accessible name.
+
+Design hover, active, selected, keyboard focus, disabled and loading states.
+
+### 4.8 Motion
+
+Use subtle transitions only when they improve understanding.
+
+Examples:
+
+- Sidebar expansion.
+- Dock opening/closing.
+- Workflow selection.
+- Provider switching.
+- Loading and completion states.
+
+Avoid unnecessary animated decoration, continuous pulsing and excessive movement.
+
+Respect reduced-motion preferences.
+
+---
+
+## 5. TARGET WORKSPACE LAYOUT
+
+Implement a refined Four-Edge AI Workspace.
+
+The application has four edge areas and one central workspace.
+
+### 5.1 Top application bar
+
+Retain:
+
+- Application identity.
+- Current conversation context.
+- Global search.
+- Ctrl+K shortcut.
+- Provider/workflow readiness.
+- Replay.
+- Export.
+- Appearance/theme selector.
+- Settings.
+
+Recommended height: approximately 48–52px.
+
+Keep controls visually lightweight.
+
+Do not place every action at the same visual priority.
+
+### 5.2 Left navigation rail
+
+A compact vertical rail attached to the left edge.
+
+Recommended width: 40–44px.
+
+Retain existing navigation actions, including:
+
+- Sessions.
+- Global Search.
+- AI Focus expansion.
+- Process Trace.
+- Diagnostics.
+- Replay.
+- Export.
+- Settings where currently available.
+
+Do not remove working actions simply to make the rail cleaner.
+
+Avoid duplicate actions when there is no clear usability benefit, but preserve access to every existing capability.
+
+### 5.3 Left session dock
+
+Default expanded width: approximately 220–240px.
+
+Collapsed state: narrow icon rail only.
+
+Retain all existing session functionality:
+
+- New conversation.
+- Conversation history.
+- Active conversation.
+- Select and resume a conversation.
+- Rename.
+- Delete with confirmation.
+- Switch session.
+- Collapse/expand sidebar.
+- Conversation timestamps.
+
+Use a familiar and friendly conversation-list design inspired by modern AI chat applications.
+
+Avoid large conversation cards.
+
+The session list should be easy to scan, compact and readable.
+
+### 5.4 Workflow control shelf
+
+Place this directly above the two central panels.
+
+It must remain visible and accessible.
+
+Retain all six existing workflow presets:
+
+1. Free — Hỏi nhanh.
+2. Debate — Tranh luận.
+3. Consult — Tư vấn.
+4. Coding — Lập trình.
+5. Roundtable — Bàn tròn.
+6. Brainstorm — Lên ý tưởng.
+
+Design them as a compact, attractive selector rather than six large dashboard cards.
+
+The shelf should contain three information levels:
+
+First row:
+- Six selectable workflow presets.
+- Clear selected state.
+
+Second row:
+- Selected workflow name.
+- Short description.
+- Estimated duration.
+- Relevant resource/cost information.
+- Details/roles access.
+
+Third row:
+- Selected AI participants.
+- Provider readiness.
+- Manage AI action.
+
+Preserve the selected preset's descriptions, readiness calculation, estimated time, participant information and existing callbacks.
+
+Do not move essential workflow selection into a hidden menu.
+
+Recommended total shelf height: approximately 110–125px, subject to content and responsive behavior.
+
+### 5.5 CENTRAL WORKSPACE — EXACTLY 50/50 BY DEFAULT
+
+This is the most important visual area.
+
+The central workspace must contain two large panels side by side:
+
+**LEFT: AI WEBVIEW — 50%**
+
+**RIGHT: AI CHAT — 50%**
+
+The two areas must have equal initial width.
+
+A draggable divider may allow users to adjust the ratio, but the default layout must be 50/50.
+
+Use the available width and height efficiently.
+
+Do not let sidebars, tool docks or decorative elements make either central panel unnecessarily small.
+
+The two panels should feel like two equally important parts of one workspace.
+
+#### AI WEBVIEW panel
+
+Retain the current native provider WebView and all related behavior.
+
+Header:
+- AI WebView title.
+- Provider readiness.
+- Provider selector.
+- Expand/maximize.
+- Restore split view.
+- Swap panel positions where currently supported.
+- Contextual actions menu.
+
+Main content:
+- Actual native provider WebView.
+- Existing loading and login states.
+- Existing provider page.
+- Existing Text View behavior.
+- Provider error and reconnect states.
+
+Footer:
+- Provider selection chips.
+- Provider state indicators.
+- Focused provider.
+- Manage AI action.
+
+Retain all current provider actions:
+- Open provider.
+- Login.
+- Reload.
+- Open external browser.
+- Reconnect.
+- Report adapter issue.
+
+Do not replace the native WebView with an iframe, mock screen, screenshot or simulated browser.
+
+#### AI CHAT panel
+
+This is the second equally important work area.
+
+Header:
+- Conversation title.
+- Current workflow label.
+- Workflow status.
+- Message-author/provider filter.
+
+Transcript:
+- User messages.
+- Individual AI responses.
+- Provider identity.
+- Markdown rendering.
+- Streaming/complete status.
+- Existing message attribution.
+- Existing scroll behavior.
+- Existing contextual notices and checkpoint information.
+
+Composer:
+- Multiline input.
+- Enter to send.
+- Shift+Enter for a new line.
+- File attachments.
+- Multiple supported text files.
+- Drag and drop.
+- Attachment reading status.
+- Attachment error.
+- Remove attachment.
+- Send.
+- Stop when workflow is running.
+
+Keep the composer anchored at the bottom.
+
+The transcript must occupy the remaining available height.
+
+Do not make the chat appear empty or visually secondary when the user has active work.
+
+### 5.6 Right rail and right tool dock
+
+The right rail must remain compact and visually unobtrusive.
+
+Current available tools include:
+
+- AI Providers.
+- Workflow & Roles / Inspector.
+
+The dock should open only when the user requests it.
+
+Suggested width when docked: approximately 320–340px.
+
+AI Providers tab must retain:
+
+- Full provider catalog.
+- Enable/disable provider.
+- Provider status.
+- Standby provider.
+- Open/focus provider.
+- Login action where applicable.
+
+Workflow & Roles tab must retain:
+
+- Current workflow details.
+- Role assignments.
+- Provider-to-role mapping.
+- Existing settings callbacks.
+- Existing readiness and cost/time information where available.
+
+Clearly distinguish:
+
+- Enabled providers.
+- Standby provider.
+- Workflow participants.
+- Focused provider.
+- Workflow role assignments.
+
+These are different concepts and must never be merged into one selection state.
+
+Respect the existing native WebView overlay protection.
+
+Do not introduce floating overlays that cover a native WebView without preserving the current overlay guard behavior.
+
+### 5.7 Bottom tool window and status bar
+
+Bottom status bar remains compact and visible.
+
+Retain:
+- Application readiness.
+- Provider readiness count.
+- Current workflow.
+- Current session.
+- Process Trace access.
+- Diagnostics access.
+- Developer Echo access only in development mode.
+
+Bottom Tool Window opens on demand.
+
+Retain its existing tabs:
+
+- Process Trace.
+- Diagnostics.
+- Developer Echo in development mode only.
+
+Process Trace:
+- Real workflow steps.
+- Provider identity.
+- Pending/active/completed state.
+- Step detail interaction.
+
+Diagnostics:
+- Existing event log.
+- Provider filter.
+- Export debug bundle.
+
+Developer Echo:
+- Preserve current development testing functions.
+- Do not place debug controls inside the normal conversation transcript.
+
+Do not add fake Build, QA, Agent or Delivery panels that are not implemented.
+
+---
+
+## 6. PRESERVE ALL EXISTING APPLICATION FUNCTIONALITY
+
+Before changing code, inspect the actual current source.
+
+The component list below is a starting point, not a complete inventory.
+
+Inspect all relevant frontend files, including:
+
+- `src/App.tsx`
+- `src/styles.css`
+- `src/ui/FocusPane.tsx`
+- `src/ui/ConversationSidebar.tsx`
+- `src/ui/InputBar.tsx`
+- `src/ui/PresetCatalog.tsx`
+- `src/ui/TargetChips.tsx`
+- `src/ui/ProviderSelectionPanel.tsx`
+- `src/ui/RightToolWindow.tsx`
+- `src/ui/BottomToolWindow.tsx`
+- `src/ui/ProcessTrace.tsx`
+- `src/ui/ReplayPanel.tsx`
+- `src/ui/SettingsModal.tsx`
+- `src/ui/GlobalSearchDialog.tsx`
+- `src/ui/PreflightDialog.tsx`
+- `src/ui/StepTimeoutDialog.tsx`
+- `src/ui/CheckpointCard.tsx`
+- `src/ui/workspaceLayout.ts`
+- All relevant supporting components.
+
+Discover additional components and dialogs from the actual source.
+
+Do not assume the list above covers everything.
+
+### Existing functionality that must remain accessible
+
+1. Conversation creation and history.
+2. Session switching, renaming and deletion.
+3. Global search.
+4. All six workflow presets.
+5. Workflow descriptions and readiness.
+6. AI participant selection.
+7. Provider enable/disable.
+8. Standby provider selection.
+9. Provider-to-role assignment.
+10. Focused AI selection.
+11. Native provider WebView.
+12. Real Page / Text View.
+13. Provider login, reload, reconnect and external browser.
+14. Adapter issue reporting.
+15. Conversation transcript.
+16. Provider attribution and message filtering.
+17. Streaming and response rendering.
+18. File attachment and drag/drop.
+19. Send and cancel workflow.
+20. Preflight handling.
+21. Step timeout handling.
+22. Retry, Skip and Cancel actions.
+23. Checkpoint review and confirmation.
+24. Session checkpoint recovery.
+25. Replay last execution.
+26. Snapshot listing, replay and deletion.
+27. Markdown export.
+28. Settings and appearance.
+29. Language and response-language settings.
+30. Privacy and snapshot settings.
+31. Diagnostics and event log.
+32. Developer Echo in development mode only.
+33. Existing notifications and report dialogs.
+34. Existing keyboard shortcuts and accessibility behavior.
+
+Do not remove any additional functionality discovered during source inspection.
+
+---
+
+## 7. WORKFLOW AND BACKEND PRESERVATION
+
+This is a frontend redesign only.
+
+The current workflow engine is authoritative.
+
+Retain the actual implementation for:
+
+### Free
+Independent/parallel provider responses according to the existing graph.
+
+### Debate
+Preserve the exact Pro, Con, Judge and Synthesis flow, including any initial provider contributions defined by the existing graph.
+
+### Consult
+Preserve the two independent initial responses followed by Review and Final, including their existing parallel/sequential dependencies.
+
+### Coding
+Preserve the existing eight-step graph and all dependencies.
+
+### Roundtable
+Preserve five rounds and the existing provider ordering and context rules.
+
+### Brainstorm
+Preserve twelve rounds, five phases, accumulated context and the existing execution sequence.
+
+The above descriptions are for UI understanding only.
+
+The source workflow graphs and tests are the definitive implementation.
+
+### Preserve all execution behaviors
+
+- Provider selection.
+- Role assignment.
+- Preflight validation.
+- Parallel and sequential execution.
+- Streaming.
+- Workflow state transitions.
+- Cancellation.
+- Timeout.
+- Retry.
+- Skip.
+- Checkpoint.
+- Snapshot recording.
+- Replay.
+- Session continuity.
+- Response-language policy.
+- Error handling.
+
+The UI must reflect real execution state.
+
+Do not invent workflow steps, progress percentages, AI responses or status indicators.
+
+---
+
+## 8. STRICT TECHNICAL CHANGE BOUNDARIES
+
+### Allowed changes
+
+- CSS and visual tokens.
+- Typography.
+- Colors.
+- Spacing.
+- Borders and shadows.
+- Component presentation.
+- React presentation hierarchy where necessary.
+- Placement of existing UI components.
+- Layout and responsive behavior.
+- Existing frontend layout state where necessary to support the approved design.
+
+Preserve existing state, props, callbacks, event handlers and host interfaces.
+
+### Protected files and subsystems
+
+Do not modify:
+
+- `src/workflow/**`
+- `src/bridge/**`
+- `src/host/index.ts`
+- `src-tauri/**`
+- Provider adapters.
+- Workflow graphs.
+- Execution protocol.
+- Bridge message protocol.
+- Persistence schemas.
+- Snapshot schemas.
+- Shared types and constants without explicit approval.
+- Existing workflow test logic.
+- Backend commands.
+
+Do not replace the genuine Tauri host with a browser-preview mock.
+
+Do not replace native provider WebViews with iframes.
+
+Do not add dependencies or frameworks without approval.
+
+Do not change package.json, lockfiles, build configuration or TypeScript configuration merely to make the redesigned UI easier to implement.
+
+If a visual feature cannot be safely implemented without changing protected code, report the limitation instead of silently changing it.
+
+---
+
+## 9. REQUIRED DESIGN PROCESS
+
+Work in two major phases.
+
+### PHASE 1 — DESIGN DISCOVERY AND PROPOSAL
+
+Do not modify code in this phase.
+
+1. Inspect the actual source in the loaded repository.
+2. Identify the current branch and project being edited.
+3. Inventory every existing UI component, action and interaction.
+4. Map every existing function to the target workspace region.
+5. Identify duplicate controls and presentation inconsistencies.
+6. Inspect current theme implementation.
+7. Inspect current layout and native WebView constraints.
+8. Review all five visual references.
+
+Produce the following deliverables:
+
+**A. Existing UI inventory**
+
+A complete list of current components, controls and their actual behavior.
+
+**B. Old-to-new mapping**
+
+For every existing component:
+
+- Current location.
+- Current functionality.
+- Proposed new location.
+- Interaction requirements.
+- Whether it is always visible or contextually opened.
+
+**C. Design System proposal**
+
+Specify:
+- Light and Dark palettes.
+- Existing theme preservation.
+- Typography.
+- Spacing.
+- Button hierarchy.
+- Panel surfaces.
+- Icon treatment.
+- Interaction states.
+- Motion.
+- Accessibility contrast.
+
+**D. Detailed screen layouts**
+
+Show:
+- Full desktop workspace.
+- Left dock expanded/collapsed.
+- Right dock expanded/closed.
+- Bottom tool window expanded/closed.
+- WebView maximized/restored.
+- Workflow selected/running.
+- Empty conversation.
+- Provider not ready.
+- Error/checkpoint/replay states.
+
+**E. Function preservation checklist**
+
+Map each existing feature to the component and interaction that will preserve it.
+
+**F. File change plan**
+
+List every file expected to change and explain why.
+
+List protected files expected to remain untouched.
+
+**G. Risk report**
+
+Identify any UI changes that may affect:
+- Native WebView bounds.
+- Resize behavior.
+- Focus and presentation transitions.
+- Overlays.
+- Session state.
+- Provider switching.
+- Workflow callbacks.
+
+After producing these deliverables, STOP.
+
+Wait for my explicit approval before modifying source code.
+
+### PHASE 2 — IMPLEMENTATION AFTER APPROVAL
+
+After I approve the visual proposal:
+
+1. Implement the approved design system.
+2. Implement the approved workspace presentation.
+3. Reuse existing components and callbacks.
+4. Preserve the actual provider and workflow state.
+5. Preserve native WebView behavior.
+6. Verify all UI controls.
+7. Run existing typecheck, build and verification scripts.
+8. Inspect the code diff to confirm protected backend/workflow files were not changed.
+
+Do not implement unapproved design changes.
+
+---
+
+## 10. QUALITY ASSURANCE AND ACCEPTANCE CRITERIA
+
+The redesign is accepted only when all conditions are met.
+
+### Visual quality
+
+- The result feels like a polished, friendly AI productivity application.
+- It does not look like a technical IDE.
+- It does not look like a generic AI-generated dashboard.
+- It has a distinctive visual identity.
+- Typography is readable and consistent.
+- Spacing is balanced.
+- Colors are harmonious.
+- Buttons and inputs are consistent.
+- No clipped text or overlapping controls.
+- No unnecessary nested cards.
+- No excessive badges, gradients or neon effects.
+
+### Layout
+
+- Four-edge structure is retained.
+- Workflow shelf stays above the central panels.
+- AI WebView and AI Chat are visible side by side.
+- Default central split is exactly 50/50.
+- The split divider remains resizable.
+- The sidebar can collapse and expand.
+- Right dock opens and closes correctly.
+- Bottom tool window opens, resizes and closes.
+- Both central panels remain usable when side tools open.
+- Responsive layouts do not create overlap or unusable controls.
+
+### Functionality
+
+- All existing buttons retain their real actions.
+- No callback is silently removed.
+- Provider switching still works.
+- Provider login and recovery still work.
+- Workflow selection still works.
+- All six workflows preserve their real execution behavior.
+- Chat sending and cancellation work.
+- Attachments work.
+- Replay and snapshots work.
+- Checkpoints and timeouts work.
+- Settings and themes work.
+- Diagnostics still work.
+
+### Native desktop behavior
+
+- Native WebView remains native.
+- Native WebView bounds remain synchronized with its actual visible panel.
+- Resizing the center split updates WebView bounds correctly.
+- Opening and closing side docks does not break WebView placement.
+- Overlay protection remains intact.
+- No iframe or fake browser substitutes are introduced.
+
+### Verification
+
+Test at:
+- 1280px desktop width.
+- 1440px desktop width.
+- 1920px desktop width.
+
+Test:
+- Light theme.
+- Dark theme.
+- Existing alternate themes/palettes.
+- Empty conversation.
+- Active conversation.
+- Running workflow.
+- Completed workflow.
+- Provider connection error.
+- Replay.
+- Checkpoint.
+- Expanded/collapsed sidebars.
+- WebView maximized/restored.
+
+Run the project's existing verification commands.
+
+A successful visual preview alone is not proof that functionality is preserved.
+
+---
+
+## 11. FINAL DESIGN PRINCIPLE
+
+**MultiAiChat@LongLou should feel like a friendly, beautifully crafted AI workspace that happens to be very powerful.**
+
+It must not feel like a technical control panel that users need to learn before they can use it.
+
+The complexity belongs in the underlying orchestration system.
+
+The interface should make that complexity feel natural.
+
+Keep the two central spaces equal and prominent:
+
+**AI WebView — 50%**
+
+**AI Chat — 50%**
+
+The user should be able to select a workflow, choose AI participants, interact with the real provider page, read the collective conversation and manage the process without feeling overwhelmed.
+
+Design with restraint. Every component must earn its place.
+
+**Do not trade functionality for visual simplicity. Do not trade usability for decoration. Do not trade the product's identity for a generic design template.**

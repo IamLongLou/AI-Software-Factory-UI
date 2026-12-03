@@ -121,8 +121,8 @@ export function RightToolWindow({
   ];
 
   const toolClass = pinned
-    ? 'workbench-right-dock flex h-full w-[336px] shrink-0 flex-col border-l border-[var(--app-line)] bg-[var(--app-surface)]'
-    : 'workbench-right-dock workbench-right-overlay fixed right-[44px] top-[46px] bottom-[26px] z-50 flex w-[356px] flex-col border-l border-[var(--app-line)] bg-[var(--app-surface)] shadow-2xl';
+    ? 'workbench-right-dock flex h-full w-[328px] shrink-0 flex-col border-l border-[var(--app-line)] bg-[var(--app-surface)]'
+    : 'workbench-right-dock workbench-right-overlay fixed right-[44px] top-[52px] bottom-[28px] z-50 flex w-[344px] flex-col border-l border-[var(--app-line)] bg-[var(--app-surface)] shadow-2xl';
 
   const renderProviderRow = (provider: AIProvider) => {
     const state = states[provider];

@@ -43,7 +43,6 @@ export function FocusPane({
   onChipClick,
   providers = DEFAULT_FREE_TARGET_PROVIDERS,
   enabledProviders,
-  onOpenSettings,
   onSwapPanels,
   onOpenProviders,
   stageExpanded = false,
@@ -92,6 +91,8 @@ export function FocusPane({
 }) {
   const { locale, t } = useI18n();
   const [providerAction, setProviderAction] = useState<ProviderActionState | undefined>();
+  const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
+  const headerMenuRef = useRef<HTMLDivElement | null>(null);
   const providerActionGeneration = useRef(0);
   const reportInFlight = useRef(false);
   const reloadInFlight = useRef(new Set<AIProvider>());
@@ -99,6 +100,23 @@ export function FocusPane({
   useEffect(() => () => {
     providerActionGeneration.current += 1;
   }, []);
+  useEffect(() => {
+    if (!headerMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setHeaderMenuOpen(false);
+    };
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      const target = event.target instanceof Node ? event.target : null;
+      if (target && headerMenuRef.current?.contains(target)) return;
+      setHeaderMenuOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOnOutsidePointer);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOnOutsidePointer);
+    };
+  }, [headerMenuOpen]);
   const effectiveStageExpanded = stageExpanded && Boolean(onToggleStageExpanded);
 
   const runProviderAction = async (provider: AIProvider, action: ProviderActionState['action']) => {
@@ -158,7 +176,7 @@ export function FocusPane({
       className="ai-sister-focus-panel workbench-pane flex h-full min-h-0 flex-1 flex-col overflow-hidden"
       onScroll={onFocusScroll}
     >
-      <div className="workbench-pane-header flex shrink-0 items-center justify-between gap-2 px-3.5 py-2">
+      <div className="workbench-pane-header flex shrink-0 items-center justify-between gap-2 px-4 py-2">
         <div
           draggable
           className="flex min-w-0 cursor-grab items-center gap-2"
@@ -167,13 +185,15 @@ export function FocusPane({
             event.dataTransfer.setData('application/x-multi-ai-panel', 'focus');
           }}
         >
-          <h2 className="truncate text-xs font-semibold text-[var(--app-ink)]">
+          <h2 className="truncate text-[13px] font-semibold tracking-tight text-[var(--app-ink)]">
             AI WebView
           </h2>
-          <span className="text-[var(--app-muted)]/50" aria-hidden="true">·</span>
-          <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] tabular-nums ${anyProviderReady ? 'text-[var(--app-success)]' : 'text-[var(--app-muted)]'}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${anyProviderReady ? 'bg-[var(--app-success)]' : 'bg-[var(--app-warning)]/85'}`} aria-hidden="true" />
-            {anyProviderReady ? t('connection.ready') : t('connection.notReady')} ({readyCount}/{providers.length})
+          <span
+            title={`${anyProviderReady ? t('connection.ready') : t('connection.notReady')} (${readyCount}/${providers.length})`}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium ${anyProviderReady ? 'text-[var(--app-success)]' : 'text-[var(--app-muted)]'}`}
+          >
+            <span className={`h-2 w-2 rounded-full ${anyProviderReady ? 'bg-[var(--app-success)]' : 'bg-[var(--app-warning)]/85'}`} aria-hidden="true" />
+            {anyProviderReady ? t('connection.ready') : t('connection.notReady')}
           </span>
         </div>
 
@@ -185,7 +205,7 @@ export function FocusPane({
               const value = event.currentTarget.value as AIProvider | '';
               if (value) void activateProvider(value);
             }}
-            className="h-7 max-w-[7.5rem] rounded-lg border border-[var(--app-line)] bg-[var(--app-page)] px-2 text-xs text-[var(--app-ink)] outline-none focus:border-[var(--app-accent)]"
+            className="h-7 max-w-[8rem] rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] dark:bg-[var(--app-soft)] px-3 text-xs font-medium text-[var(--app-ink)] outline-none transition-colors hover:border-[var(--app-line-strong)] focus:border-[var(--app-accent)]"
           >
             <option value="">{isVi ? 'Chọn AI' : 'Select AI'}</option>
             {providers.map((provider) => (
@@ -197,7 +217,7 @@ export function FocusPane({
           {onToggleStageExpanded ? (
             <button
               type="button"
-              className="workbench-btn !h-7 !px-2 text-[11.5px]"
+              className="workbench-icon-btn"
               aria-pressed={effectiveStageExpanded}
               aria-label={effectiveStageExpanded ? t('provider.collapseStage') : t('provider.expandStage')}
               title={effectiveStageExpanded ? `${t('provider.collapseStage')} (Esc)` : t('provider.expandStage')}
@@ -207,10 +227,9 @@ export function FocusPane({
                 {effectiveStageExpanded ? (
                   <path d="M6 2v4H2M10 14v-4h4M10 2v4h4M6 14v-4H2" />
                 ) : (
-                  <path d="M2 6V2h4M14 10v4h-4M10 2h4v4M6 14H2v-4" />
+                  <path d="M2.5 6V3a.5.5 0 0 1 .5-.5h3M13.5 10v3a.5.5 0 0 1-.5.5h-3M10 2.5h3a.5.5 0 0 1 .5.5v3M6 13.5H3a.5.5 0 0 1-.5-.5v-3" />
                 )}
               </svg>
-              <span>{effectiveStageExpanded ? t('provider.collapseStage') : t('provider.expandStage')}</span>
             </button>
           ) : null}
           {onSwapPanels && !effectiveStageExpanded ? (
@@ -226,24 +245,86 @@ export function FocusPane({
               </svg>
             </button>
           ) : null}
-          {onOpenSettings ? (
+          <div ref={headerMenuRef} className="relative">
             <button
               type="button"
               className="workbench-icon-btn"
-              aria-label={t('header.settings')}
-              title={t('header.settings')}
-              onClick={onOpenSettings}
+              aria-label={t('provider.moreActions')}
+              aria-haspopup="menu"
+              aria-expanded={headerMenuOpen}
+              onClick={() => setHeaderMenuOpen((open) => !open)}
             >
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="8" cy="8" r="2.2" />
-                <path d="M8 2.2v1.3M8 12.5v1.3M2.2 8h1.3M12.5 8h1.3M3.9 3.9l.9.9M11.2 11.2l.9.9M12.1 3.9l-.9.9M4.8 11.2l-.9.9" />
+              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                <circle cx="3.5" cy="8" r="1.2" />
+                <circle cx="8" cy="8" r="1.2" />
+                <circle cx="12.5" cy="8" r="1.2" />
               </svg>
             </button>
-          ) : null}
+            {headerMenuOpen ? (
+              <div
+                role="menu"
+                className="absolute right-0 z-30 mt-1 min-w-40 rounded-xl border border-[var(--app-line-strong)] bg-[var(--app-surface)] p-1 shadow-xl"
+              >
+                {centeredProvider ? (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-[var(--app-ink)] transition-colors hover:bg-[var(--app-soft)]"
+                      onClick={() => {
+                        setHeaderMenuOpen(false);
+                        if (centerSurface === 'text') onEnlargeCenter();
+                        else onCollapseCenter();
+                      }}
+                    >
+                      {centerSurface === 'text' ? t('provider.realPage') : t('provider.textView')}
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-[var(--app-ink)] transition-colors hover:bg-[var(--app-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={states[centeredProvider].webview !== 'loaded'}
+                      onClick={() => {
+                        setHeaderMenuOpen(false);
+                        void reloadProvider(centeredProvider);
+                      }}
+                    >
+                      {t('provider.reload')}
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-[var(--app-ink)] transition-colors hover:bg-[var(--app-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={reportBusy}
+                      onClick={() => {
+                        setHeaderMenuOpen(false);
+                        void runProviderAction(centeredProvider, 'report');
+                      }}
+                    >
+                      {t('provider.report')}
+                    </button>
+                  </>
+                ) : null}
+                {onOpenProviders ? (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="block w-full rounded-lg px-2.5 py-1.5 text-left text-xs text-[var(--app-ink)] transition-colors hover:bg-[var(--app-soft)]"
+                    onClick={() => {
+                      setHeaderMenuOpen(false);
+                      onOpenProviders();
+                    }}
+                  >
+                    {isVi ? 'Quản lý AI' : 'Manage AIs'}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3 gap-2.5">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {centeredProvider ? (
           <FocusStage
             provider={centeredProvider}
@@ -264,8 +345,6 @@ export function FocusPane({
             onOpenInBrowser={openProviderInBrowser}
             reportProvider={(provider) => runProviderAction(provider, 'report')}
             reportBusy={reportBusy || (providerAction?.action === 'report' && providerAction.status === 'opening')}
-            stageExpanded={effectiveStageExpanded}
-            onToggleStageExpanded={onToggleStageExpanded}
             stageHeight={effectiveStageExpanded ? null : stageHeight}
             onResizeStageCorner={effectiveStageExpanded ? undefined : onResizeStageCorner}
             onResetStageSize={effectiveStageExpanded ? undefined : onResetStageSize}
@@ -283,7 +362,7 @@ export function FocusPane({
         )}
 
         {providerAction?.status === 'error' ? (
-          <div className="flex shrink-0 items-center justify-between gap-3 rounded-lg border border-[color-mix(in_srgb,var(--app-danger)_40%,var(--app-line))] bg-[var(--app-danger-soft)] px-3 py-1.5 text-xs text-[var(--app-danger-ink)]" role="alert">
+          <div className="mx-3 my-2 flex shrink-0 items-center justify-between gap-3 rounded-lg border border-[color-mix(in_srgb,var(--app-danger)_40%,var(--app-line))] bg-[var(--app-danger-soft)] px-3 py-1.5 text-xs text-[var(--app-danger-ink)]" role="alert">
             <span>{formatI18n(t(providerAction.action === 'report' ? 'provider.reportFailed' : 'provider.openFailed'), { provider: AI_PROVIDERS[providerAction.provider].name })}</span>
             <button
               type="button"
@@ -296,7 +375,7 @@ export function FocusPane({
         ) : null}
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--app-line)] bg-[color-mix(in_srgb,var(--app-page)_40%,var(--app-surface))] px-3.5 py-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {providers.map((provider) => {
             const state = states[provider];
@@ -306,6 +385,7 @@ export function FocusPane({
             const status = chipState(state, presentation[provider], t);
             const scrollFocused = scrollFocusedProvider === provider;
             const accessibleLabel = `${AI_PROVIDERS[provider].name}: ${status.label}${stuck ? ` · ${t('provider.clickToRecover')}` : ''}${scrollFocused ? ` · ${t('provider.currentlyReading')}` : ''}`;
+            const readyDot = state.webview === 'loaded' && state.login === 'logged_in';
 
             return (
               <button
@@ -325,15 +405,27 @@ export function FocusPane({
                   if (centered && state.webview === 'loaded') return;
                   void activateProvider(provider);
                 }}
-                className={`relative inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-xs font-medium transition-colors disabled:opacity-55 ${
+                className={`relative inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-colors disabled:opacity-55 ${
                   centered
                     ? 'border-[color-mix(in_srgb,var(--app-accent)_48%,var(--app-line))] bg-[var(--app-accent-soft)] text-[var(--app-ink)]'
                     : enabled
-                      ? 'border-[var(--app-line)] bg-[var(--app-soft)]/70 text-[var(--app-muted)] hover:border-[var(--app-line-strong)] hover:text-[var(--app-ink)]'
+                      ? 'border-[var(--app-line)] bg-[var(--app-surface)] dark:bg-[var(--app-soft)] text-[var(--app-muted)] hover:border-[var(--app-line-strong)] hover:text-[var(--app-ink)]'
                       : 'border-[var(--app-line)] bg-transparent text-[var(--app-muted)] opacity-55'
                 }`}
               >
-                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${status.dotClassName}`} aria-hidden="true" />
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={
+                    readyDot
+                      ? { backgroundColor: AI_PROVIDERS[provider].color }
+                      : undefined
+                  }
+                  aria-hidden="true"
+                >
+                  {!readyDot ? (
+                    <span className={`block h-2 w-2 rounded-full ${status.dotClassName}`} />
+                  ) : null}
+                </span>
                 <span>{AI_PROVIDERS[provider].name}</span>
                 {scrollFocused ? (
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--app-accent)]" aria-hidden="true" />
@@ -347,9 +439,12 @@ export function FocusPane({
           <button
             type="button"
             onClick={onOpenProviders}
-            className="workbench-btn-quiet !h-6 !px-2 text-[11.5px]"
+            className="workbench-btn-quiet !h-6 !px-2 text-xs text-[var(--app-ink)]"
           >
-            {isVi ? 'Quản lý AI' : 'Manage AIs'}
+            <span>{isVi ? 'Quản lý AI' : 'Manage AIs'}</span>
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3.5 8h9M9 4.5 12.5 8 9 11.5" />
+            </svg>
           </button>
         ) : null}
       </div>
@@ -379,31 +474,34 @@ function FirstRunPanel({
     <section
       ref={setCenterStageRef}
       aria-labelledby="first-run-title"
-      className="ai-sister-first-run relative grid min-h-[180px] flex-1 place-items-center overflow-auto rounded-xl border border-[var(--app-line)] bg-[var(--app-page)] p-5"
+      className="ai-sister-first-run relative grid min-h-[180px] flex-1 place-items-center overflow-auto bg-[radial-gradient(ellipse_at_top,var(--app-accent-soft),transparent_68%)] p-6"
       style={stageHeight ? { height: `${stageHeight}px`, minHeight: '180px', flex: '0 0 auto' } : undefined}
     >
       <div className="w-full max-w-md text-center">
-        <div className="ai-sister-onboarding-star mx-auto grid h-9 w-9 place-items-center rounded-xl bg-[var(--app-accent-soft)] text-base text-[var(--app-accent)]" aria-hidden="true">
-          ✦
+        <div className="ai-sister-onboarding-star mx-auto grid h-10 w-10 place-items-center rounded-xl border border-[color-mix(in_srgb,var(--app-accent)_26%,var(--app-line))] bg-[var(--app-accent-soft)] text-[var(--app-accent)]" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="2.5" />
+            <path d="M8 21h8M12 18v3" />
+          </svg>
         </div>
-        <h1 id="first-run-title" className="mt-3 text-base font-semibold text-[var(--app-ink)]">
+        <h1 id="first-run-title" className="mt-3 text-[15px] font-semibold text-[var(--app-ink)]">
           {t('onboarding.title')}
         </h1>
         <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[var(--app-muted)]">
           {t('onboarding.description')}
         </p>
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
           {providers.map((provider) => {
             const opening = openingProvider === provider;
             return (
               <button
                 key={provider}
                 type="button"
-                className="rounded-lg border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-2 text-left text-xs font-medium text-[var(--app-ink)] transition-colors hover:border-[var(--app-accent)] hover:bg-[var(--app-soft)] disabled:cursor-wait disabled:opacity-60"
+                className="rounded-xl border border-[var(--app-line)] bg-[var(--app-page)] px-3 py-2.5 text-left text-xs font-medium text-[var(--app-ink)] transition-colors hover:border-[var(--app-accent)] hover:bg-[var(--app-soft)] disabled:cursor-wait disabled:opacity-60"
                 disabled={openingProvider !== undefined}
                 onClick={() => void activateProvider(provider)}
               >
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-2.5">
                   <AiSisterAvatar provider={provider} size="sm" active={opening} />
                   <span className="min-w-0 truncate">{opening ? t('provider.opening') : `${t('provider.open')} ${AI_PROVIDERS[provider].name}`}</span>
                 </span>
@@ -411,7 +509,7 @@ function FirstRunPanel({
             );
           })}
         </div>
-        <p className="mt-3 text-[11px] text-[var(--app-muted)]">{t('onboarding.hint')}</p>
+        <p className="mt-3.5 text-[11px] leading-relaxed text-[var(--app-muted)]">{t('onboarding.hint')}</p>
       </div>
       {onResizeStageCorner ? (
         <CornerResizeHandle
@@ -443,8 +541,6 @@ function FocusStage({
   onOpenInBrowser,
   reportProvider,
   reportBusy,
-  stageExpanded,
-  onToggleStageExpanded,
   stageHeight,
   onResizeStageCorner,
   onResetStageSize,
@@ -467,8 +563,6 @@ function FocusStage({
   onOpenInBrowser: (provider: AIProvider) => Promise<void>;
   reportProvider: (provider: AIProvider) => Promise<void>;
   reportBusy: boolean;
-  stageExpanded: boolean;
-  onToggleStageExpanded?: () => void;
   stageHeight?: number | null;
   onResizeStageCorner?: (deltaX: number, deltaY: number, phase: 'start' | 'move' | 'end') => void;
   onResetStageSize?: () => void;
@@ -500,11 +594,11 @@ function FocusStage({
 
   return (
     <section
-      className="ai-sister-focus-stage relative flex min-h-[180px] flex-1 flex-col overflow-hidden rounded-xl border border-[var(--app-line)] bg-[var(--app-page)]"
+      className="ai-sister-focus-stage relative flex min-h-[180px] flex-1 flex-col overflow-hidden bg-transparent"
       style={stageHeight ? { height: `${stageHeight}px`, minHeight: '180px', flex: '0 0 auto' } : undefined}
       onPointerDownCapture={() => onManualFocusControl(provider)}
     >
-      <div className="flex min-h-[38px] items-center justify-between gap-2 border-b border-[var(--app-line)] bg-[var(--app-soft)]/50 px-3 py-1 text-xs">
+      <div className="flex min-h-[38px] items-center justify-between gap-2 border-b border-[var(--app-line)] bg-[var(--app-page)]/60 px-3.5 py-1 text-xs">
         <span className="flex min-w-0 items-center gap-2 truncate font-medium text-[var(--app-ink)]">
           <AiSisterAvatar provider={provider} size="xs" active={state.thinking} />
           <span className="truncate">{AI_PROVIDERS[provider].name}</span>
@@ -519,16 +613,6 @@ function FocusStage({
               {t('provider.textView')}
             </button>
           )}
-          {onToggleStageExpanded ? (
-            <button
-              type="button"
-              className="workbench-btn !h-7 !px-2.5 text-[11.5px]"
-              aria-pressed={stageExpanded}
-              onClick={onToggleStageExpanded}
-            >
-              {stageExpanded ? t('provider.collapseStage') : t('provider.expandStage')}
-            </button>
-          ) : null}
           {showLoginCta ? (
             <button
               type="button"
